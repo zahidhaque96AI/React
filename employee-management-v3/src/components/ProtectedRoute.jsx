@@ -1,11 +1,18 @@
 
 import { Navigate } from "react-router-dom";
 
-function ProtectedRoute({isAuthenticated, children}) {
+function ProtectedRoute({user, allowedRoles, children}) {
 
-    if(!isAuthenticated) {
+    // Is user logged
+    if(!user) {
         return <Navigate to="/Login" replace />;
     }
+
+    // is user authorised for flow
+    if(!allowedRoles.includes(user.role)) {
+        return <Navigate to="/unauthorized" replace />;
+    }
+console.log("Access granted");
     return children;
 }
 
