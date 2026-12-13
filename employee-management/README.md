@@ -23,3 +23,6 @@ jwt.secret=${JWT_SECRET}
 jwt.expiration=3600000
 
 Spring Boot resolves ${JWT_SECRET} using the environment variable.
+
+## Jwt authorization and Security filter
+
