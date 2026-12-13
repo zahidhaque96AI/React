@@ -32,6 +32,13 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
+            /*
+                - authorizeHttpRequests() tells Spring Security that we are defining access rules.
+                - auth represents the authorization configuration.
+                - requestMatchers() identifies which requests a rule applies to.
+                - permitAll() allows access without authentication.
+                - authenticated() requires a valid authenticated user.
+            */
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().authenticated()
