@@ -1,87 +1,108 @@
 
 import { useState } from "react";
-import { login } from "../api/authApi";
+
+import { useAuth } from "../context/AuthContext";
 import { handleApiError } from "../api/errorHandler";
-import { saveToken } from "../api/tokenService";
+import Navbar from "../components/Navbar";
 
 function LoginPage() {
 
-    const [username, setUsername] = useState("admin");
-    const [password, setPassword] = useState("admin123");
+    const { login, user, isAuthenticated } = useAuth();
 
-    const [loginResult, setLoginResult] = useState(null);
-    const [errorMessage, setErrorMessage] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     async function handleLogin(event) {
-        
+
         event.preventDefault();
 
-        setLoginResult(null);
-        setErrorMessage("");
-
         try {
+
+            setError("");
+            setLoading(true);
+
             const response = await login({
                 username,
                 password
             });
 
-            {/* save JWT token to the session */}
-            saveToken(response.token);
-
-            setLoginResult(response);
+            console.log("Login successful:", response);
 
         } catch (error) {
 
             const apiError = handleApiError(error);
-            setErrorMessage(apiError.message);
+
+            setError(apiError.message);
+
+        } finally {
+
+            setLoading(false);
         }
     }
 
     return (
         <div>
-            <h2>Login API Test</h2>
+            
+            <Navbar />
 
-            <form onSubmit={handleLogin}>
-
-                <div>
-                    <label>Username</label>
-                    <input
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                </div>
+            {isAuthenticated ? (
 
                 <div>
-                    <label>Password</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
+                    <h3>Login Successful!</h3>
+
+                    <p>Username: {user.username}</p>
+                    <p>Role: {user.role}</p>
                 </div>
 
-                <button type="submit">
-                    Login
-                </button>
+            ) : (
 
-            </form>
+                <form onSubmit={handleLogin}>
 
-            {errorMessage && (
-                <p style={{ color: "red" }}>
-                    {errorMessage}
-                </p>
+                    <div>
+                        <label>Username</label>
+
+                        <input
+                            type="text"
+                            value={username}
+                            onChange={(event) =>
+                                setUsername(event.target.value)
+                            }
+                            required
+                        />
+                    </div>
+
+                    <br />
+
+                    <div>
+                        <label>Password</label>
+
+                        <input
+                            type="password"
+                            value={password}
+                            onChange={(event) =>
+                                setPassword(event.target.value)
+                            }
+                            required
+                        />
+                    </div>
+
+                    <br />
+
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+
+                    {error && (
+                        <p style={{ color: "red" }}>
+                            {error}
+                        </p>
+                    )}
+
+                </form>
             )}
-
-            {loginResult && (
-                <div>
-                    <h3>Login Successful</h3>
-                    <p>Username: {loginResult.username}</p>
-                    <p>Role: {loginResult.role}</p>
-                    <p>Token Type: {loginResult.tokenType}</p>
-                    <p>JWT Received: {Boolean(loginResult.token) ? "Yes" : "No"}</p>
-                </div>
-            )}
-
         </div>
     );
 }
