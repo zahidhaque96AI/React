@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { login } from "../api/authApi";
 import { handleApiError } from "../api/errorHandler";
+import { saveToken } from "../api/tokenService";
 
 function LoginPage() {
 
@@ -23,6 +24,9 @@ function LoginPage() {
                 username,
                 password
             });
+
+            {/* save JWT token to the session */}
+            saveToken(response.token);
 
             setLoginResult(response);
 

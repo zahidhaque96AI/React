@@ -1,5 +1,6 @@
 
 import { ApiError } from "./errorHandler";
+import { getToken } from "./tokenService";
 
 const BASE_URL = "http://localhost:8080";
 
@@ -7,11 +8,19 @@ export async function apiRequest(endpoint, options = {}) {
 
     const { headers = {}, body, ...fetchOptions } = options;
 
+    // Retrieve JWT from sessionStorage
+    const token = getToken();
+    
     const requestHeaders = {
         Accept: "application/json",
         ...(body !== undefined && body !== null
             ? { "Content-Type": "application/json" }
             : {}),
+        
+        ...(token ?
+            { Authorization: `Bearer ${token}` }
+            : {}),
+            
         ...headers
     };
 
