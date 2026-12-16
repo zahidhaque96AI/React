@@ -5,6 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import { handleApiError } from "../api/errorHandler";
 import Navbar from "../components/Navbar";
 
+import { useNavigate } from "react-router-dom";
+
+
 function LoginPage() {
 
     const { login, user, isAuthenticated } = useAuth();
@@ -14,6 +17,8 @@ function LoginPage() {
 
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const navigate = useNavigate();
 
     async function handleLogin(event) {
 
@@ -30,6 +35,7 @@ function LoginPage() {
             });
 
             console.log("Login successful:", response);
+            navigate("/employees")
 
         } catch (error) {
 
