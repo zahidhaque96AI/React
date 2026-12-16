@@ -34,7 +34,6 @@ function LoginPage() {
                 password
             });
 
-            console.log("Login successful:", response);
             navigate("/employees")
 
         } catch (error) {
