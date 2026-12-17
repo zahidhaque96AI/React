@@ -4,7 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import {
     getEmployees,
     createEmployee,
-    updateEmployee
+    updateEmployee,
+    deleteEmployee
 } from "../api/employeeApi";
 
 import { handleApiError } from "../api/errorHandler";
@@ -121,6 +122,42 @@ function EmployeePage() {
         }
     }
 
+    // DELETE employee 
+    async function handleDeleteEmployee(id) {
+
+        // Ask for the confirmation
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this employee?"
+        );
+
+        // Stop if the user click cancel
+        if(!confirmed) {
+            return;
+        }
+        
+        try {
+
+            setSaving(true);
+            setError("");
+
+            // Send DELETE request
+            await deleteEmployee(id);
+
+            // fetch updated records
+            const data = await getEmployees();
+            setEmployees(data);
+
+        } catch(err) {
+
+            const apiErr = handleApiError(err)
+            setError(apiErr.message);
+
+        } finally {
+
+            setSaving(false)
+        }
+    }
+
 
     // Open Create form
     function handleAddClick() {
@@ -229,6 +266,7 @@ function EmployeePage() {
                                 <th>Name</th>
                                 <th>Department</th>
                                 <th>Actions</th>
+                                
                             </tr>
                         </thead>
 
@@ -248,16 +286,24 @@ function EmployeePage() {
                                     <td>
 
                                         {isAdmin && (
+                                            <>
+                                                <button
+                                                    onClick={() =>
+                                                        handleEditClick(employee)
+                                                    }
+                                                    disabled={saving}
+                                                >
+                                                    Edit
+                                                </button>
 
-                                            <button
-                                                onClick={() =>
-                                                    handleEditClick(employee)
-                                                }
-                                                disabled={saving}
-                                            >
-                                                Edit
-                                            </button>
-
+                                                <button
+                                                    onClick={() => 
+                                                        handleDeleteEmployee(employee.id)}
+                                                    disabled={saving}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </>
                                         )}
 
                                     </td>

@@ -26,3 +26,11 @@ export async function updateEmployee(id, employee) {
     })
     
 }
+
+// Delete employee based on ID
+export async function deleteEmployee(id) {
+    
+    return apiRequest(`/api/employees/${id}`, {
+        method: "DELETE"
+    });
+}
