@@ -19,10 +19,12 @@ public class Project {
     @Column(length = 1000)
     private String description;
 
+    // Manager-Project Relation
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "manager_id", nullable = false)
     private User manager;
 
+    // Project-Task Mapping
     @OneToMany(mappedBy = "project")
     private List<Task> tasks = new ArrayList<>();
 

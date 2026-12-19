@@ -37,6 +37,7 @@ public class Task {
     private Project project;
 
     // Every task is assigned to user. Initially all the tasks can't be assigned to a user
+    // Task-User
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_user_id", nullable = true)
     private User assignedUser;

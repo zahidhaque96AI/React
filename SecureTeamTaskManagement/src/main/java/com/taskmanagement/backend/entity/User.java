@@ -34,6 +34,7 @@ public class User {
     @Column(nullable = false, unique = true)
     private boolean enabled = true;
 
+    // Users-Roles
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_roles",
@@ -42,8 +43,21 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
+    // Users-Tasks
     @OneToMany(mappedBy = "assignedUser")
     private List<Task> assignedTasks = new ArrayList<>();
+
+    // User-Project
+    @OneToMany(mappedBy = "manager")
+    private List<Project> projects = new ArrayList<>();
+
+    public List<Project> getProjects() {
+        return projects;
+    }
+
+    public void setProjects(List<Project> projects) {
+        this.projects = projects;
+    }
 
     public List<TaskComment> getComments() {
         return comments;
