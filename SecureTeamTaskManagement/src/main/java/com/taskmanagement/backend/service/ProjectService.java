@@ -5,8 +5,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.taskmanagement.backend.dto.request.CreateProjectRequest;
+import com.taskmanagement.backend.dto.request.UpdateProjectRequest;
+import com.taskmanagement.backend.dto.response.ProjectResponse;
 import com.taskmanagement.backend.entity.Project;
 import com.taskmanagement.backend.entity.User;
+import com.taskmanagement.backend.mapper.ProjectMapper;
 import com.taskmanagement.backend.repository.ProjectRepository;
 import com.taskmanagement.backend.repository.UserRepository;
 
@@ -36,9 +40,8 @@ public class ProjectService {
     1	Create a project
     */
    @Transactional
-    public Project createProject(
-        String name,
-        String description,
+    public ProjectResponse createProject(
+        CreateProjectRequest request,
         Long managerId ) {
 
         // 1. Find manager
@@ -48,56 +51,61 @@ public class ProjectService {
         Project project = new Project();
 
         // project setting
-        project.setName(name);
-        project.setDescription(description);
+        project.setName(request.getName());
+        project.setDescription(request.getDescription());
 
         project.setManager(manager);
-        return projectRepository.save(project);
+        Project savedProject = projectRepository.save(project);
+        return ProjectMapper.toResponse(savedProject);
     }
 
     // 2 Retrieve a project by ID
     @Transactional(readOnly = true)
-    public Project getProjectById(Long projectId) {
-        return projectRepository.findById(projectId)
+    public ProjectResponse getProjectById(Long projectId) {
+        Project project = projectRepository.findById(projectId)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "Project not found with ID: " + projectId
                         ));
+        return ProjectMapper.toResponse(project);
     }
    
    // 3	Retrieve all projects with pagination
    @Transactional(readOnly = true)
-   public Page<Project> getAllProjects(Pageable pageable) {
-        return projectRepository.findAll(pageable);
+   public Page<ProjectResponse> getAllProjects(Pageable pageable) {
+        Page<Project> projects = projectRepository.findAll(pageable);
+
+        return projects.map(ProjectMapper::toResponse);
    }
 
    // 4	Retrieve projects belonging to a manager
    @Transactional(readOnly = true)
-   public Page<Project> getProjectsByManagerId(Long managerId, Pageable pageable) {
+   public Page<ProjectResponse> getProjectsByManagerId(Long managerId, Pageable pageable) {
 
         userRepository.findById(managerId)
             .orElseThrow( () -> new RuntimeException("Manager not found"));
 
-        return projectRepository.findByManagerId(managerId, pageable);
+        Page<Project> projects = projectRepository.findByManagerId(managerId, pageable);
+
+        return projects.map(ProjectMapper::toResponse);
    }
    
    // 5	Update a project
    @Transactional
-   public Project updateProject(
+   public ProjectResponse updateProject(
         Long projectId,
         Long managerId,
-        String name,
-        String description ) {
+        UpdateProjectRequest request ) {
 
             // retrieve the existing project
             Project existingProject = getProjectForManager(projectId, managerId);
 
             // update the project
-            existingProject.setName(name);
-            existingProject.setDescription(description);
+            existingProject.setName(request.getName());
+            existingProject.setDescription(request.getDescription());
 
             // retun the updated project
-            return existingProject;
+            return ProjectMapper.toResponse(existingProject);
         }
 
     // 6	Delete a project
@@ -115,7 +123,7 @@ public class ProjectService {
    private Project getProjectForManager(
         Long projectId, Long managerId) {
 
-            Project project = getProjectById(projectId);
+            Project project = findProjectEntityById(projectId);
 
             if(!project.getManager().getId().equals(managerId)) {
                 throw new RuntimeException(
@@ -125,4 +133,11 @@ public class ProjectService {
             return project;
         }
 
+    private Project findProjectEntityById(Long projectId) {
+
+    return projectRepository.findById(projectId)
+            .orElseThrow(() ->
+                    new RuntimeException(
+                            "Project not found with ID: " + projectId));
+    }
 }
