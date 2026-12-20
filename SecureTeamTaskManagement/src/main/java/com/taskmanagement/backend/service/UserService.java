@@ -1,8 +1,13 @@
 
 package com.taskmanagement.backend.service;
 
+import com.taskmanagement.backend.dto.request.AssignRoleRequest;
+import com.taskmanagement.backend.dto.request.CreateUserRequest;
+import com.taskmanagement.backend.dto.request.UpdateUserRequest;
+import com.taskmanagement.backend.dto.response.UserResponse;
 import com.taskmanagement.backend.entity.Role;
 import com.taskmanagement.backend.entity.User;
+import com.taskmanagement.backend.mapper.UserMapper;
 import com.taskmanagement.backend.repository.RoleRepository;
 import com.taskmanagement.backend.repository.UserRepository;
 
@@ -28,101 +33,117 @@ public class UserService {
     }
 
     @Transactional
-    public User createUser(User user, String roleName) {
+    public UserResponse createUser(CreateUserRequest request) {
 
-        if (userRepository.existsByUsername(user.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("Username already exists");
         }
 
-        if (userRepository.existsByEmail(user.getEmail())) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
-        Role role = roleRepository.findByName(roleName)
+        Role role = roleRepository.findByName(request.getRoleName())
                 .orElseThrow(() ->
                         new RuntimeException("Role not found"));
+
+        User user = new User();
 
         user.setRoles(new HashSet<>());
         user.getRoles().add(role);
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        return UserMapper.toResponse(savedUser);
     }
 
-    public User getUserById(Long userId) {
+    public UserResponse getUserById(Long userId) {
 
-        return userRepository.findById(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() ->
                         new RuntimeException("User not found with ID: " + userId));
+        
+        return UserMapper.toResponse(user);
     }
 
-    public User getUserByUsername(String username) {
+    @Transactional(readOnly = true)
+    public UserResponse  getUserByUsername(String username) {
 
-        return userRepository.findByUsername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new RuntimeException("User not found: " + username));
+
+        return UserMapper.toResponse(user);
     }
 
-    public Page<User> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable);
+    public Page<UserResponse> getAllUsers(Pageable pageable) {
+        Page<User> users = userRepository.findAll(pageable);
+
+        return users.map(UserMapper::toResponse);
     }
 
     @Transactional
-    public User updateUser(Long userId, User updatedUser) {
+    public UserResponse updateUser(Long userId, UpdateUserRequest  request) {
 
-        User existingUser = getUserById(userId);
+        User existingUser = findUserEntityById(userId);
 
         if (userRepository.existsByUsernameAndIdNot(
-                updatedUser.getUsername(), userId)) {
+                request.getUsername(), userId)) {
             throw new RuntimeException("Username already exists");
         }
 
         if (userRepository.existsByEmailAndIdNot(
-                updatedUser.getEmail(), userId)) {
+                request.getEmail(), userId)) {
             throw new RuntimeException("Email already exists");
         }
 
-        existingUser.setUsername(updatedUser.getUsername());
-        existingUser.setEmail(updatedUser.getEmail());
+        existingUser.setUsername(request.getUsername());
+        existingUser.setEmail(request.getEmail());
 
-        return existingUser;
+        return UserMapper.toResponse(existingUser);
     }
 
     @Transactional
-    public User disableUser(Long userId) {
+    public UserResponse disableUser(Long userId) {
 
-        User user = getUserById(userId);
+        User user = findUserEntityById(userId);
         user.setEnabled(false);
 
-        return user;
+        return UserMapper.toResponse(user);
     }
 
     @Transactional
-    public User enableUser(Long userId) {
+    public UserResponse enableUser(Long userId) {
 
-        User user = getUserById(userId);
+        User user = findUserEntityById(userId);
         user.setEnabled(true);
 
-        return user;
+        return UserMapper.toResponse(user);
     }
 
     @Transactional
-    public User assignRole(Long userId, String roleName) {
+    public UserResponse assignRole(Long userId, AssignRoleRequest request) {
 
-        User user = getUserById(userId);
+        User user = findUserEntityById(userId);
 
-        Role role = roleRepository.findByName(roleName)
+        Role role = roleRepository.findByName(request.getRoleName())
                 .orElseThrow(() ->
-                        new RuntimeException("Role not found: " + roleName));
+                        new RuntimeException("Role not found: " + request.getRoleName()));
 
         user.getRoles().add(role);
 
-        return user;
+        return UserMapper.toResponse(user);
     }
 
     @Transactional
     public void deleteUser(Long userId) {
 
-        User user = getUserById(userId);
+        User user = findUserEntityById(userId);
         userRepository.delete(user);
+    }
+
+    private User findUserEntityById(Long userId) {
+        return userRepository.findById(userId)
+            .orElseThrow( () -> new RuntimeException(
+                 "User not found with ID: " + userId));
     }
 }

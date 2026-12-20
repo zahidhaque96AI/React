@@ -42,6 +42,7 @@ public class Task {
     @JoinColumn(name = "assigned_user_id", nullable = true)
     private User assignedUser;
 
+    // Task-TaskComment
     @OneToMany(mappedBy = "task")
     private List<TaskComment> comments = new ArrayList<>();
 
@@ -96,11 +97,11 @@ public class Task {
         this.project = project;
     }
 
-    public User getUser() {
+    public User getAssignedUser() {
         return assignedUser;
     }
 
-    public void setUser(User assignedUser) {
+    public void setAssignedUser(User assignedUser) {
         this.assignedUser = assignedUser;
     }
 }
