@@ -62,6 +62,7 @@ public class ProjectService {
     // 2 Retrieve a project by ID
     @Transactional(readOnly = true)
     public ProjectResponse getProjectById(Long projectId) {
+        
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() ->
                         new RuntimeException(

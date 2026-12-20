@@ -13,7 +13,7 @@ public class TaskMapper {
         response.setId(task.getId());
         response.setTitle(task.getTitle());
         response.setDescription(task.getDescription());
-        response.setStatus(task.getStatus());
+        response.setStatus(task.getStatus().name());
 
         response.setProjectId(task.getProject().getId());
         response.setProjectName(task.getProject().getName());

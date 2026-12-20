@@ -3,8 +3,12 @@ package com.taskmanagement.backend.entity;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.taskmanagement.backend.enums.TaskStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,34 +32,28 @@ public class Task {
     @Column(length = 2000)
     private String description;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status = "TODO";
+    private TaskStatus status = TaskStatus.TODO;
 
-    // every task belongs to a oroject
-    @ManyToOne(fetch  = FetchType.LAZY)
+    // Task - Project
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    // Every task is assigned to user. Initially all the tasks can't be assigned to a user
-    // Task-User
+    // Task - User
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_user_id", nullable = true)
     private User assignedUser;
 
-    // Task-TaskComment
+    // Task - TaskComment
     @OneToMany(mappedBy = "task")
     private List<TaskComment> comments = new ArrayList<>();
 
     public Task() {
     }
 
-    public List<TaskComment> getComments() {
-        return comments;
-    }
-
-    public void setComments(List<TaskComment> comments) {
-        this.comments = comments;
-    }
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -81,11 +79,11 @@ public class Task {
         this.description = description;
     }
 
-    public String getStatus() {
+    public TaskStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(TaskStatus status) {
         this.status = status;
     }
 
@@ -103,5 +101,13 @@ public class Task {
 
     public void setAssignedUser(User assignedUser) {
         this.assignedUser = assignedUser;
+    }
+
+    public List<TaskComment> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<TaskComment> comments) {
+        this.comments = comments;
     }
 }

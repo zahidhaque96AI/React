@@ -1,22 +1,24 @@
 
 package com.taskmanagement.backend.dto.request;
 
+import com.taskmanagement.backend.enums.TaskStatus;
+
 public class UpdateTaskStatusRequest {
 
-    private String status;
+    private TaskStatus status;
 
     public UpdateTaskStatusRequest() {
     }
 
-    public UpdateTaskStatusRequest(String status) {
+    public UpdateTaskStatusRequest(TaskStatus status) {
         this.status = status;
     }
 
-    public String getStatus() {
+    public TaskStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(TaskStatus status) {
         this.status = status;
     }
 }
