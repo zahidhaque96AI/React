@@ -41,8 +41,8 @@ public class UserController {
         }
 
     // 2. Get user by ID
-    @GetMapping("/userId")
-    public ResponseEntity<UserResponse> getUserById(Long userId) {
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long userId) {
 
         UserResponse response = userService.getUserById(userId);
         return ResponseEntity.ok(response);

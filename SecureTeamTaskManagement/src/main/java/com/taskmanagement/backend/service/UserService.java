@@ -35,24 +35,36 @@ public class UserService {
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
 
+        // 1. Check username uniqueness
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("Username already exists");
         }
 
+        // 2. Check email uniqueness
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
 
+        // 3. Retrieve role
         Role role = roleRepository.findByName(request.getRoleName())
                 .orElseThrow(() ->
                         new RuntimeException("Role not found"));
 
+        // 4. Create User entity
         User user = new User();
 
+        user.setUsername(request.getUsername());
+        user.setEmail(request.getEmail());
+        user.setPassword(request.getPassword());
+
+        // 5. Assign role
         user.setRoles(new HashSet<>());
         user.getRoles().add(role);
 
+        // 6. Save user
         User savedUser = userRepository.save(user);
+
+        // 7. Convert entity to response DTO
         return UserMapper.toResponse(savedUser);
     }
 
