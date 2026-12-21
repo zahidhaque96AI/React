@@ -82,3 +82,25 @@ Test 9: Delete user
 -------------------
 DELETE
 http://localhost:8080/api/users/1
+
+                                        <ProjectController>
+ProjectController – testing sequence
+------------------------------------
+Step	  Operation	                HTTP method	  Endpoint	                            Expected status
+1	      Create project	          POST	        /api/projects	                        201
+
+/api/projects?managerId=1
+
+{
+    "name": "Secure Team Management",
+    "description": "Project for Spring Boot, React and MySQL"
+}
+
+2	      Get project by ID	        GET	          /api/projects/{projectId}	            200
+3	      Get all projects	        GET	          /api/projects	                        200
+4	      Get projects by manager	  GET	          /api/projects/manager/{managerId}	    200
+5	      Update project	          PUT	          /api/projects/{projectId}	            200
+
+http://localhost:8080/api/projects/1?managerId=1
+
+6	      Delete project	          DELETE	      /api/projects/{projectId}	            204

@@ -101,9 +101,13 @@ public class ProjectService {
             // retrieve the existing project
             Project existingProject = getProjectForManager(projectId, managerId);
 
-            // update the project
-            existingProject.setName(request.getName());
-            existingProject.setDescription(request.getDescription());
+            if(request.getName() != null) {
+                existingProject.setName(request.getName());
+            }
+
+            if(request.getDescription() != null ) {
+                existingProject.setDescription(request.getDescription());
+            }
 
             // retun the updated project
             return ProjectMapper.toResponse(existingProject);
@@ -111,7 +115,7 @@ public class ProjectService {
 
     // 6	Delete a project
     @Transactional
-    public void deleteProject(Long projectId) {
+    public void deleteProject(Long projectId, Long managerId) {
         // check for valid project id
         Project project = projectRepository.findById(projectId)
             .orElseThrow( () -> new RuntimeException("Project not found for ID: " + projectId));
