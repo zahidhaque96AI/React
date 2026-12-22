@@ -123,3 +123,14 @@ Step	Operation	                    HTTP method	      Endpoint
 7	    Assign user	                  PATCH	            /api/tasks/{taskId}/assign
 8	    Update task status	          PATCH	            /api/tasks/{taskId}/status
 9	    Delete task	                  DELETE	          /api/tasks/{taskId}
+
+TaskCommentController – endpoint sequence
+-----------------------------------------
+Step	Operation	            HTTP method	  Endpoint
+1	    Create comment	      POST	        /api/tasks/{taskId}/comments
+      http://localhost:8080/api/tasks/2/comments?userId=2
+      
+2	    Get comment by ID	    GET	          /api/comments/{commentId}
+3	    Get comments by task	GET	          /api/tasks/{taskId}/comments
+4	    Get comments by user	GET	          /api/users/{userId}/comments
+5	    Delete comment	      DELETE	      /api/comments/{commentId}
