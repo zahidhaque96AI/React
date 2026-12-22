@@ -120,9 +120,15 @@ public class TaskService {
         ) {
 
             Task task = findTaskEntityById(taskId);
-            task.setTitle(request.getTitle());
-            task.setDescription(request.getDescription());
 
+            if (request.getTitle() != null) {
+                task.setTitle(request.getTitle());
+            }
+            
+            if(request.getDescription() != null) {
+                task.setDescription(request.getDescription());
+            }
+            
             return TaskMapper.toResponse(task);
         }
 

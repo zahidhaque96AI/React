@@ -104,3 +104,22 @@ Step	  Operation	                HTTP method	  Endpoint	                        
 http://localhost:8080/api/projects/1?managerId=1
 
 6	      Delete project	          DELETE	      /api/projects/{projectId}	            204
+
+TaskController – endpoint sequence
+----------------------------------
+Step	Operation	                    HTTP method	      Endpoint
+1	    Create task	                  POST	            /api/tasks
+2	    Get task by ID	              GET	              /api/tasks/{taskId}
+3	    Get all tasks	                GET	              /api/tasks
+      GET http://localhost:8080/api/tasks?page=0&size=5&sort=title,asc
+
+4	    Get tasks by project	        GET	              /api/tasks/project/{projectId}
+      http://localhost:8080/api/tasks/project/1?page=0&size=5
+
+5	    Get tasks assigned to user	  GET	              /api/tasks/assigned-user/{userId}
+      GET http://localhost:8080/api/tasks/assigned-user/2?page=0&size=5
+      
+6	    Update task	                  PATCH	            /api/tasks/{taskId}
+7	    Assign user	                  PATCH	            /api/tasks/{taskId}/assign
+8	    Update task status	          PATCH	            /api/tasks/{taskId}/status
+9	    Delete task	                  DELETE	          /api/tasks/{taskId}
