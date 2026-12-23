@@ -134,3 +134,15 @@ Step	Operation	            HTTP method	  Endpoint
 3	    Get comments by task	GET	          /api/tasks/{taskId}/comments
 4	    Get comments by user	GET	          /api/users/{userId}/comments
 5	    Delete comment	      DELETE	      /api/comments/{commentId}
+
+Exception categories:
+---------------------
+Exception	                        Example	                        HTTP status
+ResourceNotFoundException	      User or project does not exist	404
+DuplicateResourceException	      Username already exists	            409
+InvalidRequestException	            Invalid business input	            400
+MethodArgumentNotValidException	DTO validation failure	            400
+HttpMessageNotReadableException	Malformed JSON or invalid enum	400
+DataIntegrityViolationException	Database constraint violation	      409
+Unexpected Exception	            Unhandled application error	      500
+
