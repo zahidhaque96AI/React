@@ -10,6 +10,10 @@ import com.taskmanagement.backend.dto.request.UpdateProjectRequest;
 import com.taskmanagement.backend.dto.response.ProjectResponse;
 import com.taskmanagement.backend.entity.Project;
 import com.taskmanagement.backend.entity.User;
+import com.taskmanagement.backend.exception.AccessDeniedException;
+import com.taskmanagement.backend.exception.DuplicateResourceException;
+import com.taskmanagement.backend.exception.InvalidRequestException;
+import com.taskmanagement.backend.exception.ResourceNotFoundException;
 import com.taskmanagement.backend.mapper.ProjectMapper;
 import com.taskmanagement.backend.repository.ProjectRepository;
 import com.taskmanagement.backend.repository.UserRepository;
@@ -33,7 +37,7 @@ public class ProjectService {
 
         return userRepository.findById(managerId)
             .orElseThrow( () -> 
-                new RuntimeException("Manager not found"));
+                new ResourceNotFoundException("Manager not found"));
     }
     
     /*
@@ -46,6 +50,11 @@ public class ProjectService {
 
         // 1. Find manager
         User manager = getManagerById(managerId);
+
+        if(projectRepository.existsByName(request.getName())) {
+            throw new DuplicateResourceException(
+                "Project already exists with name: " + request.getName());
+        }
 
         // 2. Create a new Project object
         Project project = new Project();
@@ -65,7 +74,7 @@ public class ProjectService {
         
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Project not found with ID: " + projectId
                         ));
         return ProjectMapper.toResponse(project);
@@ -84,7 +93,7 @@ public class ProjectService {
    public Page<ProjectResponse> getProjectsByManagerId(Long managerId, Pageable pageable) {
 
         userRepository.findById(managerId)
-            .orElseThrow( () -> new RuntimeException("Manager not found"));
+            .orElseThrow( () -> new ResourceNotFoundException("Manager not found with Id: " + managerId));
 
         Page<Project> projects = projectRepository.findByManagerId(managerId, pageable);
 
@@ -100,6 +109,13 @@ public class ProjectService {
 
             // retrieve the existing project
             Project existingProject = getProjectForManager(projectId, managerId);
+
+            if (request.getName() == null
+                && request.getDescription() == null) {
+
+            throw new InvalidRequestException(
+                    "At least one project field must be provided");
+            }
 
             if(request.getName() != null) {
                 existingProject.setName(request.getName());
@@ -118,7 +134,7 @@ public class ProjectService {
     public void deleteProject(Long projectId, Long managerId) {
         // check for valid project id
         Project project = projectRepository.findById(projectId)
-            .orElseThrow( () -> new RuntimeException("Project not found for ID: " + projectId));
+            .orElseThrow( () -> new ResourceNotFoundException("Project not found for ID: " + projectId));
 
         projectRepository.delete(project);
     }
@@ -131,7 +147,7 @@ public class ProjectService {
             Project project = findProjectEntityById(projectId);
 
             if(!project.getManager().getId().equals(managerId)) {
-                throw new RuntimeException(
+                throw new AccessDeniedException(
                 "You are not authorized to access this project"); 
             }
 
@@ -142,7 +158,7 @@ public class ProjectService {
 
     return projectRepository.findById(projectId)
             .orElseThrow(() ->
-                    new RuntimeException(
+                    new ResourceNotFoundException(
                             "Project not found with ID: " + projectId));
     }
 }
