@@ -20,6 +20,8 @@ import com.taskmanagement.backend.dto.request.UpdateProjectRequest;
 import com.taskmanagement.backend.dto.response.ProjectResponse;
 import com.taskmanagement.backend.service.ProjectService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -34,7 +36,7 @@ public class ProjectController {
     @PostMapping
     public ResponseEntity<ProjectResponse> createProject(
         @RequestParam Long managerId,
-        @RequestBody CreateProjectRequest request ) {
+        @Valid @RequestBody CreateProjectRequest request ) {
 
             ProjectResponse response = projectService.createProject(request, managerId);
 
@@ -79,7 +81,7 @@ public class ProjectController {
 
             @PathVariable Long projectId,
             @RequestParam Long managerId,
-            @RequestBody UpdateProjectRequest request) {
+            @Valid @RequestBody UpdateProjectRequest request) {
 
         ProjectResponse response =
                 projectService.updateProject(projectId, managerId, request);

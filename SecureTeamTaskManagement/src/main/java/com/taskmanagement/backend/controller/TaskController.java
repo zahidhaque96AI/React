@@ -20,6 +20,8 @@ import com.taskmanagement.backend.dto.request.UpdateTaskStatusRequest;
 import com.taskmanagement.backend.dto.response.TaskResponse;
 import com.taskmanagement.backend.service.TaskService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
@@ -34,7 +36,7 @@ public class TaskController {
     @PostMapping
     public ResponseEntity<TaskResponse> createTask (
 
-        @RequestBody CreateTaskRequest request ) {
+        @Valid @RequestBody CreateTaskRequest request ) {
 
             TaskResponse response = taskService.createTask(request);
 
@@ -84,7 +86,7 @@ public class TaskController {
     @PatchMapping("/{taskId}")
     public ResponseEntity<TaskResponse> updateTask (
         @PathVariable Long taskId,
-        @RequestBody UpdateTaskRequest request 
+        @Valid @RequestBody UpdateTaskRequest request 
     ){
         TaskResponse response = taskService.updateTask(taskId, request);
         return ResponseEntity.ok(response);
@@ -94,7 +96,7 @@ public class TaskController {
     @PatchMapping("/{taskId}/assign")
     public ResponseEntity<TaskResponse> assignUser(
         @PathVariable Long taskId,
-        @RequestBody AssignUserRequest request
+        @Valid @RequestBody AssignUserRequest request
     ){
         TaskResponse response = taskService.assignUser(taskId, request);
         return ResponseEntity.ok(response);
@@ -104,7 +106,7 @@ public class TaskController {
      @PatchMapping("/{taskId}/status")
      public ResponseEntity<TaskResponse> updateTaskStatus(
             @PathVariable Long taskId,
-            @RequestBody UpdateTaskStatusRequest request) {
+            @Valid @RequestBody UpdateTaskStatusRequest request) {
 
         TaskResponse response =
                 taskService.updateTaskStatus(taskId, request);

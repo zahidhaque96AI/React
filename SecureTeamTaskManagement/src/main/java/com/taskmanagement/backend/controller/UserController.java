@@ -20,6 +20,8 @@ import com.taskmanagement.backend.dto.request.UpdateUserRequest;
 import com.taskmanagement.backend.dto.response.UserResponse;
 import com.taskmanagement.backend.service.UserService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -33,7 +35,7 @@ public class UserController {
     // 1. Create a user
     @PostMapping
     public ResponseEntity<UserResponse> createUser(
-        @RequestBody CreateUserRequest request ) {
+        @Valid @RequestBody CreateUserRequest request ) {
 
             UserResponse response = userService.createUser(request);
 
@@ -70,7 +72,7 @@ public class UserController {
      @PutMapping("/{userId}")
      public ResponseEntity<UserResponse> UpdateUser(
         @PathVariable Long userId,
-        @RequestBody UpdateUserRequest request ) {
+        @Valid @RequestBody UpdateUserRequest request ) {
 
             UserResponse response = userService.updateUser(userId, request);
 
@@ -100,7 +102,7 @@ public class UserController {
     @PatchMapping("/{userId}/roles")
     public ResponseEntity<UserResponse> assignRole (
         @PathVariable Long userId,
-        @RequestBody AssignRoleRequest request ) {
+        @Valid @RequestBody AssignRoleRequest request ) {
 
             UserResponse response = userService.assignRole(userId, request);
 

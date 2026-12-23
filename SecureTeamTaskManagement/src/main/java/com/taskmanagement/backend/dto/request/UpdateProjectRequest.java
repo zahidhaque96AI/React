@@ -1,8 +1,15 @@
 package com.taskmanagement.backend.dto.request;
 
+import jakarta.validation.constraints.Size;
+
 public class UpdateProjectRequest {
 
+    @Size(max = 100,
+          message = "Project name cannot exceed 100 characters")
     private String name;
+
+    @Size(max = 1000,
+          message = "Project description cannot exceed 1000 characters")
     private String description;
 
     public UpdateProjectRequest() {
