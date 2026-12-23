@@ -6,6 +6,7 @@ import com.taskmanagement.backend.dto.response.TaskCommentResponse;
 import com.taskmanagement.backend.entity.Task;
 import com.taskmanagement.backend.entity.TaskComment;
 import com.taskmanagement.backend.entity.User;
+import com.taskmanagement.backend.exception.ResourceNotFoundException;
 import com.taskmanagement.backend.mapper.TaskCommentMapper;
 import com.taskmanagement.backend.repository.TaskCommentRepository;
 import com.taskmanagement.backend.repository.TaskRepository;
@@ -43,12 +44,12 @@ public class TaskCommentService {
 
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Task not found with ID: " + taskId));
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "User not found with ID: " + userId));
 
         TaskComment taskComment = new TaskComment();
@@ -78,7 +79,7 @@ public class TaskCommentService {
     public List<TaskCommentResponse> getCommentsByTaskId(Long taskId) {
 
         if (!taskRepository.existsById(taskId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Task not found with ID: " + taskId);
         }
 
@@ -95,7 +96,7 @@ public class TaskCommentService {
     public List<TaskCommentResponse> getCommentsByUserId(Long userId) {
 
         if (!userRepository.existsById(userId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "User not found with ID: " + userId);
         }
 
@@ -122,7 +123,7 @@ public class TaskCommentService {
 
         return taskCommentRepository.findById(commentId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Comment not found with ID: " + commentId));
     }
 }

@@ -14,6 +14,8 @@ import com.taskmanagement.backend.entity.Project;
 import com.taskmanagement.backend.entity.Task;
 import com.taskmanagement.backend.entity.User;
 import com.taskmanagement.backend.enums.TaskStatus;
+import com.taskmanagement.backend.exception.InvalidRequestException;
+import com.taskmanagement.backend.exception.ResourceNotFoundException;
 import com.taskmanagement.backend.mapper.TaskMapper;
 import com.taskmanagement.backend.repository.ProjectRepository;
 import com.taskmanagement.backend.repository.TaskRepository;
@@ -42,7 +44,7 @@ public class TaskService {
 
         Project project = projectRepository.findById(request.getProjectId())
             .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Project not found with ID: " + request.getProjectId()));
         
         Task task = new Task();
@@ -63,7 +65,7 @@ public class TaskService {
 
         Task task = taskRepository.findById(taskId)
             .orElseThrow(() ->
-                    new RuntimeException(
+                    new ResourceNotFoundException(
                             "Task not found with ID: " + taskId));
         
         return TaskMapper.toResponse(task);
@@ -86,7 +88,7 @@ public class TaskService {
 
             if(!projectRepository.existsById(projectId)) {
 
-                throw new RuntimeException(
+                throw new ResourceNotFoundException(
                     "Project not found with ID: " + projectId);
             }
 
@@ -103,7 +105,7 @@ public class TaskService {
         Pageable pageable ) {
 
             if (!userRepository.existsById(userId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "User not found with ID: " + userId);
             }
 
@@ -142,7 +144,7 @@ public class TaskService {
 
             User user = userRepository.findById(request.getAssignedUserId())
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "User not found with ID: "
                                         + request.getAssignedUserId()));
             task.setAssignedUser(user);
@@ -160,7 +162,7 @@ public class TaskService {
         TaskStatus status = request.getStatus();
 
         if (status == null) {
-            throw new RuntimeException(
+            throw new InvalidRequestException(
                     "Invalid task status: " + status);
         }
 
@@ -183,7 +185,7 @@ public class TaskService {
 
         return taskRepository.findById(taskId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Task not found with ID: " + taskId));
     }
 }
