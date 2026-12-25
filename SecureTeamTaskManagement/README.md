@@ -146,3 +146,13 @@ HttpMessageNotReadableException	Malformed JSON or invalid enum	400
 DataIntegrityViolationException	Database constraint violation	      409
 Unexpected Exception	            Unhandled application error	      500
 
+Security Issues Adressed:
+-------------------------
+Security problem                    Required protection
+----------------                    -------------------
+Impersonation	                  Trusted authenticated identity
+Broken access control	            Endpoint authorization
+Vertical privilege escalation	      Role/permission restrictions
+Horizontal privilege escalation	Resource ownership checks
+IDOR/BOLA	                        Object-level authorization
+Data exposure	                  DTOs and response filtering
